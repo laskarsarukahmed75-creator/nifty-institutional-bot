@@ -1,43 +1,66 @@
+# config.py
 import os
-from typing import Dict, Any
+import pytz
+from datetime import datetime
 
-def load_config() -> Dict[str, Any]:
-    return {
-        "DB_PATH": os.getenv("DB_PATH", "data/nifty_bot.db"),
-        "DATA_SOURCES": ["yahoo", "stooq", "cache"],
-        "POLL_INTERVAL_AGGRESSIVE": 1,
-        "POLL_INTERVAL_NORMAL": 5,
-        "POLL_INTERVAL_LATENT": 10,
-        "CIRCUIT_BREAKER_TIMEOUT": 30,
-        "SESSION_START": "09:15",
-        "SESSION_END": "15:30",
-        "TIMEZONE": "Asia/Kolkata",
-        "ASSETS": ["NIFTY 50", "NIFTY BANK", "SENSEX", "INDIA VIX"],
-        "YAHOO_SYMBOLS": {
-            "NIFTY 50": "^NSEI",
-            "NIFTY BANK": "^NSEBANK",
-            "SENSEX": "^BSESN",
-            "INDIA VIX": "^INDIAVIX"
-        },
-        "STOOQ_SYMBOLS": {
-            "NIFTY 50": "nifty",
-            "NIFTY BANK": "banknifty",
-            "SENSEX": "sensex",
-            "INDIA VIX": "india_vix"
-        },
-        "WEIGHT_CLONE_COMPLETION": 25,
-        "WEIGHT_ORIGIN_MAPPING": 20,
-        "WEIGHT_LIQUIDITY_SWEEPS": 20,
-        "WEIGHT_STRUCTURE_ALIGNMENT": 15,
-        "WEIGHT_TRAP_FILTER": 10,
-        "WEIGHT_PREMIUM_DISCOUNT": 10,
-        "MIN_RISK_REWARD": 2.0,
-        "MAX_SIGNALS_PER_DAY": 2,
-        "PRUNE_DAYS": 120,
-        "PRUNE_INTERVAL": 86400,
-        "VACUUM_INTERVAL": 604800,
-        "MEMORY_LIMIT_MB": 200,
-        "LOG_LEVEL": os.getenv("LOG_LEVEL", "INFO"),
-        "ATR_LOW": 0.5,
-        "ATR_HIGH": 1.5,
-    }
+class Config:
+    # Telegram
+    TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
+    TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
+    
+    # MongoDB
+    MONGO_URI = os.getenv("MONGO_URI", "")
+    MONGO_ENABLED = bool(MONGO_URI)
+    
+    # Render
+    RENDER_URL = os.getenv("RENDER_URL", "")
+    PORT = int(os.getenv("PORT", "10000"))
+    ADMIN_SECRET = os.getenv("ADMIN_SECRET", "signalboard2024")
+    
+    # Pairs
+    PAIRS = ["BTCUSDC", "ETHUSDC", "SOLUSDC"]
+    ENTRY_TF = "15m"
+    TREND_TF = "1h"
+    
+    # TP model
+    TP_LEVELS = [1.0, 1.8, 3.0]
+    TP_BOOK_PCT = [0.40, 0.30, 0.20]
+    
+    # Risk
+    ATR_MULT_SL = 1.5
+    MIN_RR = 1.8
+    MIN_CONFIDENCE = 55
+    
+    # Auto-Adopt
+    AUTO_ADOPT_ENABLED = True
+    AUTO_ADOPT_MIN_HEALTH = 65
+    AUTO_ADOPT_MIN_CONF = 65
+    PAPER_MODE = True
+    
+    # Health
+    HEALTH_INTERVAL_SEC = 300
+    HEALTH_DEAD_THRESHOLD = 40
+    HEALTH_WEAK_THRESHOLD = 65
+    
+    # Brain Scheduler
+    BRAIN_5MIN_SEC = 300
+    BRAIN_15MIN_SEC = 900
+    BRAIN_1HR_SEC = 3600
+    BRAIN_6HR_SEC = 21600
+    BRAIN_12HR_SEC = 43200
+    BRAIN_24HR_SEC = 86400
+    
+    # ETF
+    ETF_API_ENABLED = os.getenv("ETF_API_ENABLED", "true").lower() == "true"
+    
+    # Paths
+    DB_PATH = "signalboard.db"
+    IST = pytz.timezone("Asia/Kolkata")
+    FEE_PCT = 0.0004
+    SLIPPAGE_PCT = 0.0002
+
+def now_ist():
+    return datetime.now(Config.IST)
+
+def now_str():
+    return now_ist().strftime("%Y-%m-%d %H:%M:%S IST")
